@@ -1,67 +1,45 @@
-const buttonStart = document.getElementById(`button-start`);
-const buttonPause = document.getElementById(`button-pause`);
-const buttonReset = document.getElementById(`button-reset`);
-const counterDisplay = document.getElementById(`number-display`);
-const inputValue = document.getElementById(`time-input`);
+let buttonStart = document.querySelector(`#button-start`);
+let buttonPause = document.querySelector(`#button-pause`);
+let buttonReset = document.querySelector(`#button-reset`);
+let counterDisplay = document.querySelector(`#number-display`);
+let inputValue = document.querySelector(`#time-input`);
 
-let countdown = null;
-let counter = 0;
-let isPaused = false;
-
+let countdown;
+let counter;
+let remainingSeconds = 0;
 
 buttonStart.addEventListener(`click`, () => {
-    
-    if (countdown !== null) return;
-    
-    if (!isPaused) {
-        counter = Number(inputValue.value);
-        counterDisplay.innerText = counter;
-    }
-    
-    inputValue.value = "";
-    
     counterDisplay.classList.remove(`blink`);
-    buttonStart.innerText = `Avvia`;
-    
-    isPaused = false;
-    
-    countdown = setInterval(() => {
-        counter = counter - 1 ;
-        counterDisplay.innerText = counter;
-        
+    buttonStart.innerHTML = `Avvia`;
+
+    clearInterval(countdown);
+    counter = inputValue.value;
+
+    if(remainingSeconds !== 0) {
+        counter = remainingSeconds;
+    }
+
+    countdown = setInterval( () => {
         if (counter < 0) {
             clearInterval(countdown);
-            counterDisplay.innerText = `Tempo scaduto!`
-            counterDisplay.classList.add(`blink`);
-            countdown = null;
+            counterDisplay.innerHTML = `Tempo Scaduto`;
+        } else {
+            counterDisplay.innerHTML = counter;
+            counter --;
         }
-    }, 1000);
-    
-    
+    }, 1000)
 });
 
-buttonPause.addEventListener(`click`, () => { 
-    if (countdown !== null) {
-        clearInterval(countdown);
-        countdown = null;
-        isPaused = true;
-    }
-    
-    counterDisplay.classList.add(`blink`);
+buttonPause.addEventListener(`click`, () => {
+    clearInterval(countdown);
+    remainingSeconds = counter;
 
-    buttonStart.innerText = `Riprendi`;
-    
+    buttonStart.innerHTML = `Riprendi`;
+    counterDisplay.classList.add(`blink`);
 });
 
 buttonReset.addEventListener(`click`, () => {
+    inputValue.value = ``;
     clearInterval(countdown);
-
-    countdown = null;
-    counter = 0;
-    isPaused = false;
-    
-    counterDisplay.classList.remove(`blink`);
-    counterDisplay.innerText ="";
-    inputValue.value = "";
-
-});
+    counterDisplay.innerHTML = ``;
+})
